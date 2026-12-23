@@ -82,9 +82,3 @@ async def delete_paper(
         raise HTTPException(status_code=404, detail="Paper not found")
 
     await vector_store.full_rebuild(paper_service)
-
-
-async def sync_with_supabase(
-        
-):
-    ...

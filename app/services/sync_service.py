@@ -22,7 +22,6 @@ class SyncService:
         while True:
             response = await self.supabase.table(settings.TABLE_NAME).select("*") \
                 .range(start, start + page_size - 1).execute()
-            print(response)
             if not response.data:
                 break
             supabase_papers.extend(response.data)

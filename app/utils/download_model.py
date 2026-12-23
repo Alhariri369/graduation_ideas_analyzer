@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 
 from huggingface_hub import snapshot_download
@@ -7,6 +8,14 @@ from ..core.config import settings
 
 
 logger = logging.getLogger(__name__)
+
+
+def _is_offline_mode() -> bool:
+    return any(
+        os.getenv(var, "").strip().lower() in {"1", "true", "yes"}
+        for var in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")
+    )
+
 
 def _required_model_paths(model_dir: Path) -> list[Path]:
     return [
@@ -38,6 +47,11 @@ def get_model() -> None:
     if model_exists(model_dir):
         logger.info("Embedding model already exists at %s", model_dir)
         return
+
+    if _is_offline_mode():
+        raise RuntimeError(
+            f"Embedding model files are missing at {model_dir} and HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE is enabled."
+        )
 
     download_model(model_dir)
 

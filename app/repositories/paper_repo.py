@@ -131,6 +131,8 @@ class PaperRepository:
 
         # Return the upserted object
         result = await self.session.execute(
-            select(Paper).where(Paper.external_id == external_id)
+            select(Paper)
+            .where(Paper.external_id == external_id)
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one()

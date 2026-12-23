@@ -1,7 +1,7 @@
 [project]
 name = "idea-management-system-backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Async FastAPI backend for multilingual research idea validation using INT8 ONNX embeddings, FAISS vector search, SQLite caching, and Supabase sync."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

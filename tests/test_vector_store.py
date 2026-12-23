@@ -2,8 +2,8 @@ import asyncio
 
 import numpy as np
 
-from app.services.embedding_backend import EmbeddingService, GeminiEmbeddingBackend
 from app.services import vector_store
+from app.services.embedding_backend import GeminiEmbeddingBackend, LocalEmbeddingBackend
 from app.services.vector_store import VectorStoreService
 
 
@@ -27,8 +27,9 @@ class FakeEmbeddingService:
 
 
 class FakePaper:
-    def __init__(self, external_id: int, text: str):
-        self.external_id = external_id
+    def __init__(self, paper_id: int, text: str):
+        self.id = paper_id
+        self.external_id = f"uuid-{paper_id}"
         self.title = text
         self.abstract = ""
         self.keywords = None
@@ -38,11 +39,18 @@ class FakePaperService:
     def __init__(self, papers):
         self.papers = papers
 
+    async def get_all_ids(self):
+        return {paper.id for paper in self.papers}
+
     async def get_all_external_ids(self):
         return {paper.external_id for paper in self.papers}
 
-    async def get_all_papers(self):
-        return self.papers
+    async def get_all_papers(self, limit=None):
+        return self.papers if limit is None else self.papers[:limit]
+
+    async def get_papers_by_ids(self, ids):
+        id_set = set(ids)
+        return [paper for paper in self.papers if paper.id in id_set]
 
     async def get_paper_by_external_id(self, external_id):
         for paper in self.papers:
@@ -180,7 +188,7 @@ def test_vector_store_full_sync_adds_multiple_missing_entries(tmp_path, monkeypa
 
 
 def test_embedding_service_embed_batch_preserves_one_row_per_text():
-    service = EmbeddingService()
+    service = LocalEmbeddingBackend()
     service._model = FakeModel()
 
     vectors = asyncio.run(service.embed_batch(["First text", "Second text"]))

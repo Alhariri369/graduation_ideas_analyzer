@@ -1,4 +1,6 @@
+# Environment & logs
 .env
+.err
 
 # Python-generated files
 __pycache__/
@@ -8,17 +10,15 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
-.venv
+# Tooling & virtual environments
+.venv/
 .pytest_cache/
+.ruff_cache/
+.vscode/
 
-# Model
-models/paraphrase-multilingual-MiniLM-L12-v2/model.onnx
-models/paraphrase-multilingual-MiniLM-L12-v2/model.int8.onnx
-
-.env
-
+# Local models & runtime data artifacts
 /models/
-
-vector_index.faiss
 papers.db
+*.db
+vector_index.faiss
+*.faiss
